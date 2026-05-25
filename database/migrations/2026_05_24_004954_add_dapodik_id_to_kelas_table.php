@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('kelas', function (Blueprint $table) {
+            $table->string('dapodik_id', 50)->nullable()->unique()->after('ruangan');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('kelas', function (Blueprint $table) {
+            $table->dropColumn('dapodik_id');
+        });
+    }
+};

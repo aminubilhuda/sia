@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TC001",
+    "title": "get login form",
+    "description": "Verify that a GET request to /login returns a 200 status code with the login view and does not require authentication."
+  },
+  {
+    "id": "TC002",
+    "title": "post login with valid credentials",
+    "description": "Verify that a POST request to /login with valid email and password redirects (302) to the admin dashboard or intended page and authenticates the user."
+  },
+  {
+    "id": "TC003",
+    "title": "post login with invalid credentials",
+    "description": "Verify that a POST request to /login with invalid credentials redirects back to /login with an error message and does not authenticate the user."
+  },
+  {
+    "id": "TC004",
+    "title": "post admin logout with authentication",
+    "description": "Verify that a POST request to /admin/logout with an authenticated session redirects (302) to the login page and invalidates the session."
+  },
+  {
+    "id": "TC005",
+    "title": "post admin logout without authentication",
+    "description": "Verify that a POST request to /admin/logout without authentication results in an authorization failure or redirect to /login."
+  },
+  {
+    "id": "TC006",
+    "title": "get sekolah list with authentication",
+    "description": "Verify that a GET request to /admin/sekolah with a valid admin session returns a 200 status code with the school list view."
+  },
+  {
+    "id": "TC007",
+    "title": "post create sekolah with valid data",
+    "description": "Verify that a POST request to /admin/sekolah with valid school data creates a new school record and redirects (302) appropriately."
+  },
+  {
+    "id": "TC008",
+    "title": "post create sekolah with missing required fields",
+    "description": "Verify that a POST request to /admin/sekolah with missing required fields such as npsn or nama_sekolah returns validation errors and does not create a record."
+  },
+  {
+    "id": "TC009",
+    "title": "put update sekolah with valid data",
+    "description": "Verify that a PUT request to /admin/sekolah/{sekolah} with updated valid values updates the school record and redirects (302) appropriately."
+  },
+  {
+    "id": "TC010",
+    "title": "delete sekolah record",
+    "description": "Verify that a DELETE request to /admin/sekolah/{sekolah} deletes or soft-deletes the school record and redirects (302) appropriately."
+  }
+]

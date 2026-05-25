@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Fredoka', sans-serif;
+    --font-mono: 'Roboto Mono', monospace;
+
+    --color-primary: #F97316;
+    --color-primary-hover: #EA580C;
+    --color-primary-light: #FFF7ED;
+    --color-secondary: #3B82F6;
+    --color-tertiary: #22C55E;
+    --color-success: #22C55E;
+    --color-warning: #EAB308;
+    --color-error: #EF4444;
+    --color-info: #3B82F6;
+
+    --spacing-sp-1: 4px;
+    --spacing-sp-2: 8px;
+    --spacing-sp-3: 12px;
+    --spacing-sp-4: 16px;
+    --spacing-sp-5: 24px;
+    --spacing-sp-6: 32px;
+    --spacing-sp-7: 48px;
+    --spacing-sp-8: 64px;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 9999px;
+    --radius-circle: 50%;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.10);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.10);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.10);
+    --shadow-focus: 0 0 0 3px rgb(249 115 22 / 0.30);
+}

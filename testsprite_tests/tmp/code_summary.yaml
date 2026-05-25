@@ -1,0 +1,79 @@
+version: "2"
+type: backend
+tech_stack:
+  - php 8.4
+  - laravel 13
+  - mysql 8.4
+  - tailwindcss v4
+  - alpinejs 3
+features:
+  - name: Auth Management
+    description: Authentication for SIAKAD admins
+    files:
+      - app/Http/Controllers/Admin/AuthController.php
+      - routes/web.php
+    endpoints:
+      - method: GET
+        path: /login
+        description: Show login form
+        auth_required: false
+        response_schema:
+          "200": View
+      - method: POST
+        path: /login
+        description: Process login
+        auth_required: false
+        request_schema:
+          body:
+            email: string
+            password: string
+        response_schema:
+          "302": Redirect
+      - method: POST
+        path: /admin/logout
+        description: Process logout
+        auth_required: true
+        response_schema:
+          "302": Redirect
+  - name: Sekolah Management
+    description: CRUD operations for Sekolah
+    files:
+      - app/Http/Controllers/Admin/SekolahController.php
+    endpoints:
+      - method: GET
+        path: /admin/sekolah
+        description: List sekolah
+        auth_required: true
+        response_schema:
+          "200": View
+      - method: GET
+        path: /admin/sekolah/create
+        description: Show create form
+        auth_required: true
+        response_schema:
+          "200": View
+      - method: POST
+        path: /admin/sekolah
+        description: Create sekolah
+        auth_required: true
+        response_schema:
+          "302": Redirect
+      - method: GET
+        path: /admin/sekolah/{sekolah}/edit
+        description: Show edit form
+        auth_required: true
+        response_schema:
+          "200": View
+      - method: PUT
+        path: /admin/sekolah/{sekolah}
+        description: Update sekolah
+        auth_required: true
+        response_schema:
+          "302": Redirect
+      - method: DELETE
+        path: /admin/sekolah/{sekolah}
+        description: Delete sekolah
+        auth_required: true
+        response_schema:
+          "302": Redirect
+known_limitations: []

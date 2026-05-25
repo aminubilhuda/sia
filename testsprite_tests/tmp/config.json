@@ -1,0 +1,20 @@
+{
+  "status": "commited",
+  "type": "backend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:8000",
+  "backendAuthType": "basic token",
+  "backendUsername": "admin@siakad.sch.id",
+  "backendPassword": "password",
+  "executionArgs": {
+    "projectName": "sia",
+    "projectPath": "d:\\php\\sia",
+    "testIds": [],
+    "additionalInstruction": "",
+    "serverMode": "development",
+    "envs": {
+      "API_KEY": "sk-user-7qjvVnFS0LpQwpa5DdG5ScJ6KJOAeHaMSCJRICsUz5V9Hx59gmcYNMfjkOOTmk7qlX9FWCC6t8EOCPGjbnyd-W4mewHZ8uEfpMWY82AbRBeD9utDOGmkcGbA9qIQLN2eayw"
+    }
+  },
+  "serverPort": 52089
+}
