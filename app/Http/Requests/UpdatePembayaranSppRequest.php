@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Traits\TrimsInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Http\Traits\TrimsInput;
 
 class UpdatePembayaranSppRequest extends FormRequest
 {
     use TrimsInput;
+
     public function authorize(): bool
     {
         return true;

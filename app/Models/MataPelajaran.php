@@ -12,7 +12,7 @@ class MataPelajaran extends Model
 
     protected $table = 'mata_pelajaran';
 
-    protected $fillable = ['dapodik_id', 'kurikulum_id', 'kode', 'nama', 'kelompok', 'tingkat', 'jurusan', 'jam_per_minggu', 'kkm', 'capaian_pembelajaran', 'is_active'];
+    protected $fillable = ['dapodik_id', 'kurikulum_id', 'kode', 'nama', 'kelompok', 'tingkat', 'jurusan_id', 'jam_per_minggu', 'kkm', 'capaian_pembelajaran', 'is_active'];
 
     protected function casts(): array
     {
@@ -22,5 +22,10 @@ class MataPelajaran extends Model
     public function kurikulum(): BelongsTo
     {
         return $this->belongsTo(Kurikulum::class);
+    }
+
+    public function jurusan(): BelongsTo
+    {
+        return $this->belongsTo(Jurusan::class);
     }
 }

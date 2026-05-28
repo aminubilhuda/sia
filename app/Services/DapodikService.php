@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DataTransferObjects\SyncResult;
 use App\Models\DapodikSyncLog;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\MataPelajaran;
@@ -83,7 +84,7 @@ class DapodikService
 
         foreach ($rows as $item) {
             try {
-                $mapped = [
+                $mapped = $this->trimData([
                     'npsn' => $item['npsn'] ?? $this->npsn,
                     'nama_sekolah' => $item['nama'] ?? '',
                     'jenjang' => $item['bentuk_pendidikan_id_str'] ?? '',
@@ -95,7 +96,7 @@ class DapodikService
                     'email' => $item['email'] ?? '',
                     'website' => $item['website'] ?? '',
                     'dapodik_last_sync' => now(),
-                ];
+                ]);
 
                 $existing = Sekolah::where('npsn', $mapped['npsn'])->first();
                 if ($existing) {
@@ -157,7 +158,7 @@ class DapodikService
                 return $tp;
             }
 
-            $semester = ((int) substr((string) $semesterId, -1)) === 1 ? 'Ganjil' : 'Genap';
+            $semester = ((int) substr((string) $semesterId, -1)) === 1 ? '1' : '2';
             $tanggalMulai = $year.'-07-01';
             $tanggalSelesai = ($year + 1).'-06-30';
 
@@ -250,16 +251,30 @@ class DapodikService
 
                 $kapasitas = (int) ($item['kapasitas_rombel'] ?? ($item['jumlah_anggota'] ?? ($sekolah?->kapasitas_kelas_default ?? 32)));
 
-                $kelasData = array_filter([
+                $jurusanNama = $item['jurusan_id_str'] ?? $item['kompetensi_keahlian'] ?? null;
+                $jurusanId = null;
+                if (! empty($jurusanNama)) {
+                    $jurusanRecord = Jurusan::firstOrCreate(
+                        ['nama' => $jurusanNama],
+                        [
+                            'kode' => strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $jurusanNama), 0, 20)),
+                            'dapodik_id' => $item['jurusan_id'] ?? null,
+                            'is_active' => true,
+                        ]
+                    );
+                    $jurusanId = $jurusanRecord->id;
+                }
+
+                $kelasData = $this->trimData(array_filter([
                     'dapodik_id' => $rombelId,
                     'tahun_pelajaran_id' => $tahunPelajaran->id,
                     'kurikulum_id' => $kurikulumId,
                     'nama_kelas' => $nama,
                     'tingkat' => $tingkat,
-                    'jurusan' => $item['jurusan_id_str'] ?? $item['kompetensi_keahlian'] ?? '',
+                    'jurusan_id' => $jurusanId,
                     'wali_kelas_id' => $waliKelasId,
                     'kapasitas' => max($kapasitas, 1),
-                ], fn ($v) => ! is_null($v));
+                ], fn ($v) => ! is_null($v)));
 
                 if ($kelas) {
                     $kelas->update($kelasData);
@@ -312,7 +327,7 @@ class DapodikService
 
             $kurikulum = Kurikulum::where('dapodik_id', (string) $kurikulumId)->first();
 
-            $kurikulumData = [
+            $kurikulumData = $this->trimData([
                 'dapodik_id' => (string) $kurikulumId,
                 'nama' => $item['kurikulum_id_str'] ?? 'Kurikulum '.$kurikulumId,
                 'kode' => 'KR-'.$kurikulumId,
@@ -322,7 +337,7 @@ class DapodikService
                 'komponen_nilai' => ['pengetahuan' => 30, 'keterampilan' => 30, 'sikap' => 20, 'projek' => 20],
                 'bobot_nilai' => ['uh' => 1, 'uts' => 1, 'uas' => 1],
                 'is_active' => true,
-            ];
+            ]);
 
             if ($kurikulum) {
                 $kurikulum->update(array_filter($kurikulumData, fn ($v) => ! is_null($v)));
@@ -368,14 +383,6 @@ class DapodikService
         $seen = [];
 
         foreach ($rombels as $rombel) {
-            $kurikulumId = $rombel['kurikulum_id'] ?? null;
-            $kurikulum = null;
-            if (! empty($kurikulumId)) {
-                $kurikulum = Kurikulum::where('dapodik_id', (string) $kurikulumId)->first();
-            }
-
-            $tingkat = (int) ($rombel['tingkat_pendidikan_id'] ?? 10);
-            $jurusan = $rombel['jurusan_id_str'] ?? '';
             $pembelajaranList = $rombel['pembelajaran'] ?? [];
 
             foreach ($pembelajaranList as $pembelajaran) {
@@ -389,30 +396,23 @@ class DapodikService
                         continue;
                     }
 
-                    if (empty($kurikulumId)) {
-                        $compositeId = (string) $mapelId;
-                    } else {
-                        $compositeId = $mapelId.'_'.$kurikulumId;
-                    }
+                    $kode = (string) $mapelId;
 
-                    if (isset($seen[$compositeId])) {
+                    if (isset($seen[$kode])) {
                         continue;
                     }
-                    $seen[$compositeId] = true;
+                    $seen[$kode] = true;
 
-                    $mapel = MataPelajaran::where('dapodik_id', $compositeId)->first();
+                    $mapel = MataPelajaran::where('kode', $kode)->first();
 
-                    $mapelData = array_filter([
-                        'dapodik_id' => $compositeId,
-                        'kurikulum_id' => $kurikulum?->id,
-                        'kode' => (string) $mapelId,
+                    $mapelData = $this->trimData(array_filter([
+                        'dapodik_id' => $kode,
+                        'kode' => $kode,
                         'nama' => $namaMapel,
                         'kelompok' => $kelompok,
-                        'tingkat' => $tingkat,
-                        'jurusan' => $jurusan,
                         'jam_per_minggu' => $jam,
                         'is_active' => true,
-                    ], fn ($v) => ! is_null($v));
+                    ], fn ($v) => ! is_null($v)));
 
                     if ($mapel) {
                         $mapel->update($mapelData);
@@ -493,6 +493,14 @@ class DapodikService
             }
 
             $kelas = Kelas::where('dapodik_id', $rombelId)->first();
+
+            if (! $kelas) {
+                $kelas = Kelas::where('tahun_pelajaran_id', $tahunPelajaran?->id)
+                    ->where('nama_kelas', $item['nama'] ?? '')
+                    ->where('tingkat', (int) ($item['tingkat_pendidikan_id'] ?? 10))
+                    ->first();
+            }
+
             if (! $kelas) {
                 $errors[] = ['rombongan_belajar_id' => $rombelId, 'error' => 'Kelas belum di-sync, skip anggota'];
 
@@ -522,9 +530,13 @@ class DapodikService
                     $semester = $item['semester_id'] ?? ($tahunPelajaran->semester ?? 'Ganjil');
                     $nomorAbsen = $anggota['nomor_absen'] ?? null;
 
-                    $existing = SiswaKelas::where('dapodik_id', $anggotaRombelId)->first();
+                    $existing = SiswaKelas::where('siswa_id', $siswa->id)
+                        ->where('kelas_id', $kelas->id)
+                        ->where('tahun_pelajaran_id', $tahunPelajaran->id)
+                        ->where('semester', $semester)
+                        ->first();
 
-                    $dataAnggota = [
+                    $dataAnggota = $this->trimData([
                         'dapodik_id' => $anggotaRombelId,
                         'siswa_id' => $siswa->id,
                         'kelas_id' => $kelas->id,
@@ -533,7 +545,7 @@ class DapodikService
                         'nomor_absen' => $nomorAbsen ? (int) $nomorAbsen : null,
                         'status' => 'aktif',
                         'tanggal_masuk_kelas' => now()->toDateString(),
-                    ];
+                    ]);
 
                     if ($existing) {
                         $existing->update($dataAnggota);
@@ -627,15 +639,16 @@ class DapodikService
                 $user = User::where('email', $email)->first();
 
                 if ($user) {
-                    $user->update(['name' => $nama, 'is_active' => true]);
+                    $user->update($this->trimData(['name' => $nama, 'is_active' => true]));
                     $usersUpdated++;
                 } else {
-                    $user = User::create([
+                    $userData = $this->trimData([
                         'name' => $nama,
                         'email' => $email,
                         'password' => Hash::make(Str::random(16)),
                         'is_active' => true,
                     ]);
+                    $user = User::create($userData);
                     $usersCreated++;
                 }
 
@@ -649,7 +662,7 @@ class DapodikService
                     $tanggalLahir = ! empty($row['tanggal_lahir']) ? date('Y-m-d', strtotime($row['tanggal_lahir'])) : now()->subYears(30)->toDateString();
                     $tanggalBergabung = ! empty($row['tanggal_masuk'] ?? '') ? date('Y-m-d', strtotime($row['tanggal_masuk'] ?? '')) : now()->toDateString();
 
-                    $pegawaiData = [
+                    $pegawaiData = $this->trimData([
                         'dapodik_id' => $ptkId,
                         'nip' => $row['nip'] ?? null,
                         'nuptk' => $row['nuptk'] ?? null,
@@ -669,7 +682,7 @@ class DapodikService
                         'tanggal_bergabung' => $tanggalBergabung,
                         'npwp' => $row['npwp'] ?? null,
                         'status' => 'aktif',
-                    ];
+                    ]);
 
                     if ($pegawai) {
                         $pegawai->update(array_filter($pegawaiData, fn ($v) => ! is_null($v)));
@@ -686,7 +699,7 @@ class DapodikService
                     $siswa = Siswa::where('dapodik_id', $pdId)->first();
                     $nisn = $row['nisn'] ?? '';
 
-                    $siswaData = [
+                    $siswaData = $this->trimData([
                         'dapodik_id' => $pdId,
                         'nisn' => $nisn ?: null,
                         'nis' => $row['nipd'] ?? $nisn,
@@ -699,7 +712,7 @@ class DapodikService
                         'telepon' => $row['nomor_telepon_seluler'] ?: ($row['nomor_telepon_rumah'] ?? ''),
                         'email' => $email,
                         'status' => 'aktif',
-                    ];
+                    ]);
 
                     if ($siswa) {
                         $siswa->update($siswaData);
@@ -724,7 +737,7 @@ class DapodikService
                         $orangTua = OrangTua::where('email', $email)->first();
                     }
 
-                    $orangTuaData = [
+                    $orangTuaData = $this->trimData([
                         'hubungan' => $hubungan,
                         'nama_lengkap' => $nama,
                         'nik' => $row['nik'] ?? null,
@@ -734,7 +747,7 @@ class DapodikService
                         'email' => $email,
                         'alamat' => $row['alamat'] ?? '',
                         'is_wali_utama' => false,
-                    ];
+                    ]);
 
                     if (! empty($orangTuaDapodikId)) {
                         $orangTuaData['dapodik_id'] = $orangTuaDapodikId;
@@ -860,7 +873,7 @@ class DapodikService
                 $nis = $row['nipd'] ?? $nisn;
                 $siswa = Siswa::where('dapodik_id', $pdId)->first();
 
-                $siswaData = [
+                $siswaData = $this->trimData([
                     'dapodik_id' => $pdId,
                     'nisn' => $nisn ?: null,
                     'nis' => $nis,
@@ -879,7 +892,7 @@ class DapodikService
                     'berat_badan' => $row['berat_badan'] ?? null,
                     'kebutuhan_khusus' => $row['kebutuhan_khusus'] ?? '',
                     'status' => 'aktif',
-                ];
+                ]);
 
                 if ($siswa) {
                     $siswa->update($siswaData);
@@ -894,18 +907,19 @@ class DapodikService
                     $user = User::where('email', $userEmail)->first();
 
                     if ($user) {
-                        $user->update([
+                        $user->update($this->trimData([
                             'name' => $nama,
                             'is_active' => true,
-                        ]);
+                        ]));
                         $usersUpdated++;
                     } else {
-                        $user = User::create([
+                        $userData = $this->trimData([
                             'name' => $nama,
                             'email' => $userEmail,
                             'password' => Hash::make(Str::random(16)),
                             'is_active' => true,
                         ]);
+                        $user = User::create($userData);
                         $usersCreated++;
                     }
 
@@ -1011,7 +1025,7 @@ class DapodikService
                     ->first();
             }
 
-            $data = [
+            $data = $this->trimData([
                 'siswa_id' => $siswa->id,
                 'hubungan' => $parentData['hubungan'],
                 'nama_lengkap' => $parentData['nama'],
@@ -1021,7 +1035,7 @@ class DapodikService
                 'penghasilan' => $parentData['penghasilan'],
                 'dapodik_id' => $dapodikId,
                 'is_wali_utama' => $parentData['hubungan'] === 'Ayah',
-            ];
+            ]);
 
             if ($orangTua) {
                 $orangTua->update(array_filter($data, fn ($v) => ! is_null($v)));
@@ -1031,6 +1045,17 @@ class DapodikService
                 $inserted++;
             }
         }
+    }
+
+    protected function trimData(array $data): array
+    {
+        array_walk_recursive($data, function (&$value) {
+            if (is_string($value)) {
+                $value = trim($value);
+            }
+        });
+
+        return $data;
     }
 
     protected function mapPeranToRole(string $peran): string
@@ -1152,7 +1177,7 @@ class DapodikService
         }
 
         $conflicts = [];
-        $compareFields = ['nama_kelas' => 'nama', 'tingkat' => 'tingkat_pendidikan_id', 'jurusan' => 'jurusan_id_str'];
+        $compareFields = ['nama_kelas' => 'nama', 'tingkat' => 'tingkat_pendidikan_id'];
 
         foreach ($items as $item) {
             $rombelId = $item['rombongan_belajar_id'] ?? null;
@@ -1160,7 +1185,7 @@ class DapodikService
                 continue;
             }
 
-            $local = Kelas::where('dapodik_id', $rombelId)->first();
+            $local = Kelas::where('dapodik_id', $rombelId)->with('jurusan')->first();
             if (! $local) {
                 continue;
             }
@@ -1175,6 +1200,15 @@ class DapodikService
                         'lokal' => $localValue,
                     ];
                 }
+            }
+
+            $dapodikJurusan = trim((string) ($item['jurusan_id_str'] ?? ''));
+            $localJurusan = trim((string) ($local->jurusan?->nama ?? ''));
+            if ($dapodikJurusan !== $localJurusan && ! (empty($dapodikJurusan) && empty($localJurusan))) {
+                $diffs['jurusan'] = [
+                    'dapodik' => $dapodikJurusan,
+                    'lokal' => $localJurusan,
+                ];
             }
 
             if (! empty($diffs)) {

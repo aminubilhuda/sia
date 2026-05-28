@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMataPelajaranRequest;
 use App\Http\Requests\UpdateMataPelajaranRequest;
 use App\Http\Traits\HasDataTable;
+use App\Models\Jurusan;
 use App\Models\Kurikulum;
 use App\Models\MataPelajaran;
 use Illuminate\Http\Request;
@@ -38,8 +39,9 @@ class MataPelajaranController extends Controller
     public function create()
     {
         $kurikulums = Kurikulum::all();
+        $jurusans = Jurusan::all();
 
-        return view('admin.mata-pelajaran.create', compact('kurikulums'));
+        return view('admin.mata-pelajaran.create', compact('kurikulums', 'jurusans'));
     }
 
     public function store(StoreMataPelajaranRequest $request)
@@ -61,8 +63,9 @@ class MataPelajaranController extends Controller
     public function edit(MataPelajaran $mataPelajaran)
     {
         $kurikulums = Kurikulum::all();
+        $jurusans = Jurusan::all();
 
-        return view('admin.mata-pelajaran.edit', compact('mataPelajaran', 'kurikulums'));
+        return view('admin.mata-pelajaran.edit', compact('mataPelajaran', 'kurikulums', 'jurusans'));
     }
 
     public function update(UpdateMataPelajaranRequest $request, MataPelajaran $mataPelajaran)

@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Traits\TrimsInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Http\Traits\TrimsInput;
 
 class UpdateMataPelajaranRequest extends FormRequest
 {
     use TrimsInput;
+
     public function authorize(): bool
     {
         return true;
@@ -22,7 +23,7 @@ class UpdateMataPelajaranRequest extends FormRequest
             'nama' => 'required|string|max:255',
             'kelompok' => 'required|in:A,B,C,Muatan Lokal,Ekstra',
             'tingkat' => 'required|in:7,8,9,10,11,12',
-            'jurusan' => 'nullable|string|max:50',
+            'jurusan_id' => 'nullable|exists:jurusans,id',
             'jam_per_minggu' => 'nullable|integer|min:1|max:50',
             'kkm' => 'nullable|integer|min:0|max:100',
             'capaian_pembelajaran' => 'nullable|string',

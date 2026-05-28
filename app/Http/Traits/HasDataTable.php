@@ -2,6 +2,9 @@
 
 namespace App\Http\Traits;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -83,7 +86,7 @@ trait HasDataTable
                         $field = $sortMap[$field];
                     }
 
-                    if ($field instanceof \Illuminate\Database\Query\Expression) {
+                    if ($field instanceof Expression) {
                         $query->orderBy($field, $dir);
 
                         continue;
@@ -99,7 +102,7 @@ trait HasDataTable
                             $relation = $model->{$relationName}();
                             $related = $relation->getRelated();
 
-                            if ($relation instanceof \Illuminate\Database\Eloquent\Relations\BelongsTo) {
+                            if ($relation instanceof BelongsTo) {
                                 $subQuery = $related->select($relationField)
                                     ->whereColumn(
                                         $relation->getQualifiedOwnerKeyName(),
@@ -108,7 +111,7 @@ trait HasDataTable
                                     )
                                     ->take(1);
                                 $query->orderBy($subQuery, $dir);
-                            } elseif ($relation instanceof \Illuminate\Database\Eloquent\Relations\HasOne) {
+                            } elseif ($relation instanceof HasOne) {
                                 $subQuery = $related->select($relationField)
                                     ->whereColumn(
                                         $relation->getQualifiedForeignKeyName(),

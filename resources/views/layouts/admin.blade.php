@@ -59,6 +59,7 @@
                         <x-nav-item href="{{ route('admin.sekolah.index') }}" :active="request()->routeIs('admin.sekolah.*')">Sekolah</x-nav-item>
                         <x-nav-item href="{{ route('admin.tahun-pelajaran.index') }}" :active="request()->routeIs('admin.tahun-pelajaran.*')">Tahun Pelajaran</x-nav-item>
                         <x-nav-item href="{{ route('admin.kurikulum.index') }}" :active="request()->routeIs('admin.kurikulum.*')">Kurikulum</x-nav-item>
+                        <x-nav-item href="{{ route('admin.jurusan.index') }}" :active="request()->routeIs('admin.jurusan.*')">Jurusan</x-nav-item>
                         <x-nav-item href="{{ route('admin.kelas.index') }}" :active="request()->routeIs('admin.kelas.*')">Kelas</x-nav-item>
                         <x-nav-item href="{{ route('admin.mata-pelajaran.index') }}" :active="request()->routeIs('admin.mata-pelajaran.*')">Mata Pelajaran</x-nav-item>
                         <x-nav-item href="{{ route('admin.jadwal-pelajaran.index') }}" :active="request()->routeIs('admin.jadwal-pelajaran.*')">Jadwal Pelajaran</x-nav-item>

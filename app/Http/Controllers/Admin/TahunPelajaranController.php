@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTahunPelajaranRequest;
 use App\Http\Requests\UpdateTahunPelajaranRequest;
 use App\Http\Traits\HasDataTable;
+use App\Jobs\SyncAllJob;
 use App\Models\TahunPelajaran;
 use Illuminate\Http\Request;
 
@@ -72,6 +73,17 @@ class TahunPelajaranController extends Controller
         session()->flash('success', 'Tahun pelajaran berhasil diperbarui.');
 
         return redirect()->route('admin.tahun-pelajaran.index');
+    }
+
+    public function rollover(Request $request)
+    {
+        TahunPelajaran::where('is_aktif', true)->update(['is_aktif' => false]);
+
+        SyncAllJob::dispatch()->onQueue('dapodik');
+
+        session()->flash('success', 'Tahun ajaran sebelumnya dinonaktifkan. Sinkronisasi Dapodik sedang diproses untuk tahun baru.');
+
+        return redirect()->route('admin.dapodik.index');
     }
 
     public function destroy(TahunPelajaran $tahunPelajaran)

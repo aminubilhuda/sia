@@ -15,8 +15,9 @@ class RolePermissionSeeder extends Seeder
 
         $modulePermissions = [
             'master' => ['view', 'create', 'edit', 'delete'],
-            'tahun-pelajaran' => ['view', 'create', 'edit', 'delete', 'activate'],
+            'tahun-pelajaran' => ['view', 'create', 'edit', 'delete', 'activate', 'rollover'],
             'kurikulum' => ['view', 'create', 'edit', 'delete'],
+            'jurusan' => ['view', 'create', 'edit', 'delete'],
             'kelas' => ['view', 'create', 'edit', 'delete'],
             'jadwal' => ['view', 'create', 'edit', 'delete'],
             'siswa' => ['view', 'create', 'edit', 'delete', 'import', 'export', 'mutasi'],
@@ -52,19 +53,19 @@ class RolePermissionSeeder extends Seeder
 
         $rolePermissions = [
             'admin_sekolah' => [
-                'master', 'tahun-pelajaran', 'kurikulum', 'kelas', 'jadwal',
+                'master', 'tahun-pelajaran', 'kurikulum', 'jurusan', 'kelas', 'jadwal',
                 'siswa', 'pegawai', 'absensi-siswa', 'absensi-pegawai',
                 'nilai', 'rapor', 'spp', 'payroll', 'ekstrakurikuler',
                 'siswa-kelas', 'dapodik', 'pengaturan', 'audit-log', 'laporan',
             ],
             'kepala_sekolah' => [
-                'master', 'tahun-pelajaran', 'kurikulum', 'kelas',
+                'master', 'tahun-pelajaran', 'kurikulum', 'jurusan', 'kelas',
                 'siswa', 'pegawai', 'absensi-siswa', 'absensi-pegawai',
                 'nilai', 'rapor', 'spp', 'payroll', 'ekstrakurikuler',
                 'dapodik', 'audit-log', 'laporan',
             ],
             'wakasek_kurikulum' => [
-                'tahun-pelajaran', 'kurikulum', 'kelas', 'jadwal',
+                'tahun-pelajaran', 'kurikulum', 'jurusan', 'kelas', 'jadwal',
                 'nilai', 'rapor', 'laporan',
             ],
             'wakasek_kesiswaan' => [

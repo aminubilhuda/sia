@@ -2,12 +2,13 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Http\Traits\TrimsInput;
+use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAbsensiSiswaRequest extends FormRequest
 {
     use TrimsInput;
+
     public function authorize(): bool
     {
         return true;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\TahunPelajaran;
@@ -70,12 +71,14 @@ class KelasTest extends TestCase
             'bobot_nilai' => [],
         ]);
 
+        $jurusan = Jurusan::create(['kode' => 'IPA', 'nama' => 'IPA']);
+
         $response = $this->post(route('admin.kelas.store'), [
             'tahun_pelajaran_id' => $tahunPelajaran->id,
             'kurikulum_id' => $kurikulum->id,
             'nama_kelas' => 'X-A',
             'tingkat' => '10',
-            'jurusan' => 'IPA',
+            'jurusan_id' => $jurusan->id,
             'kapasitas' => 36,
             'ruangan' => 'Ruang 101',
         ]);

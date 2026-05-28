@@ -26,7 +26,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider">Jurusan</p>
-                    <p class="text-sm font-medium text-gray-900 mt-1">{{ $mataPelajaran->jurusan ?? 'Semua' }}</p>
+                    <p class="text-sm font-medium text-gray-900 mt-1">{{ $mataPelajaran->jurusan?->nama ?? 'Semua' }}</p>
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider">Kurikulum</p>

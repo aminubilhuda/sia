@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreKelasRequest;
 use App\Http\Requests\UpdateKelasRequest;
 use App\Http\Traits\HasDataTable;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\Kurikulum;
 use App\Models\Pegawai;
@@ -30,15 +31,15 @@ class KelasController extends Controller
     {
         return $this->dataTable(
             request: $request,
-            query: Kelas::with(['tahunPelajaran', 'kurikulum', 'waliKelas'])->orderBy('nama_kelas', 'asc'),
-            columns: ['nama_kelas', 'tingkat', 'jurusan', 'kapasitas'],
-            searchable: ['nama_kelas', 'jurusan'],
+            query: Kelas::with(['tahunPelajaran', 'kurikulum', 'waliKelas', 'jurusan'])->orderBy('nama_kelas', 'asc'),
+            columns: ['nama_kelas', 'tingkat', 'jurusan.nama', 'kapasitas'],
+            searchable: ['nama_kelas', 'jurusan.nama'],
             mapRow: function ($item) {
                 return [
                     'id' => $item->id,
                     'nama_kelas' => $item->nama_kelas,
                     'tingkat' => $item->tingkat,
-                    'jurusan' => $item->jurusan,
+                    'jurusan' => $item->jurusan?->nama,
                     'wali_kelas_nama' => $item->waliKelas?->nama_lengkap,
                     'kurikulum_nama' => $item->kurikulum?->nama,
                     'tahun_pelajaran_nama' => $item->tahunPelajaran?->nama,
@@ -48,7 +49,7 @@ class KelasController extends Controller
             sortMap: [
                 'nama_kelas' => 'nama_kelas',
                 'tingkat' => 'tingkat',
-                'jurusan' => 'jurusan',
+                'jurusan' => 'jurusan.nama',
                 'kapasitas' => 'kapasitas',
             ],
         );
@@ -59,8 +60,9 @@ class KelasController extends Controller
         $tahunPelajaran = TahunPelajaran::all();
         $kurikulum = Kurikulum::all();
         $pegawai = Pegawai::all();
+        $jurusans = Jurusan::all();
 
-        return view('admin.kelas.create', compact('tahunPelajaran', 'kurikulum', 'pegawai'));
+        return view('admin.kelas.create', compact('tahunPelajaran', 'kurikulum', 'pegawai', 'jurusans'));
     }
 
     public function store(StoreKelasRequest $request)
@@ -85,8 +87,9 @@ class KelasController extends Controller
         $tahunPelajaran = TahunPelajaran::all();
         $kurikulum = Kurikulum::all();
         $pegawai = Pegawai::all();
+        $jurusans = Jurusan::all();
 
-        return view('admin.kelas.edit', compact('kelas', 'tahunPelajaran', 'kurikulum', 'pegawai'));
+        return view('admin.kelas.edit', compact('kelas', 'tahunPelajaran', 'kurikulum', 'pegawai', 'jurusans'));
     }
 
     public function update(UpdateKelasRequest $request, Kelas $kela)

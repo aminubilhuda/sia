@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DetailGajiController;
 use App\Http\Controllers\Admin\EkstrakurikulerController;
 use App\Http\Controllers\Admin\GajiPegawaiController;
 use App\Http\Controllers\Admin\JadwalPelajaranController;
+use App\Http\Controllers\Admin\JurusanController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\KomponenGajiController;
 use App\Http\Controllers\Admin\KurikulumController;
@@ -45,6 +46,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('sekolah', SekolahController::class);
     Route::resource('tahun-pelajaran', TahunPelajaranController::class);
     Route::resource('kurikulum', KurikulumController::class);
+    Route::resource('jurusan', JurusanController::class);
     Route::resource('kelas', KelasController::class);
     Route::resource('mata-pelajaran', MataPelajaranController::class);
     Route::resource('jadwal-pelajaran', JadwalPelajaranController::class);
@@ -96,8 +98,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('orang-tua/api', [OrangTuaController::class, 'api'])->name('orang-tua.api');
     Route::post('ekstrakurikuler/api', [EkstrakurikulerController::class, 'api'])->name('ekstrakurikuler.api');
     Route::post('users/api', [UserController::class, 'api'])->name('users.api');
+    Route::post('tahun-pelajaran/rollover', [TahunPelajaranController::class, 'rollover'])->name('tahun-pelajaran.rollover');
     Route::post('tahun-pelajaran/api', [TahunPelajaranController::class, 'api'])->name('tahun-pelajaran.api');
     Route::post('kurikulum/api', [KurikulumController::class, 'api'])->name('kurikulum.api');
+    Route::post('jurusan/api', [JurusanController::class, 'api'])->name('jurusan.api');
     Route::post('mata-pelajaran/api', [MataPelajaranController::class, 'api'])->name('mata-pelajaran.api');
     Route::post('tarif-spp/api', [TarifSppController::class, 'api'])->name('tarif-spp.api');
     Route::post('template-rapor/api', [TemplateRaporController::class, 'api'])->name('template-rapor.api');

@@ -56,8 +56,13 @@
                             @error('tingkat') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label for="jurusan" class="block text-sm font-medium text-gray-700 mb-1">Jurusan</label>
-                            <input type="text" name="jurusan" id="jurusan" value="{{ old('jurusan') }}" placeholder="contoh: IPA / Semua" class="w-full rounded-radius-sm border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-[3px] focus:ring-primary/30 outline-none transition-all">
+                            <label for="jurusan_id" class="block text-sm font-medium text-gray-700 mb-1">Jurusan</label>
+                            <select name="jurusan_id" id="jurusan_id" class="w-full rounded-radius-sm border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-[3px] focus:ring-primary/30 outline-none transition-all">
+                                <option value="">-- Semua Jurusan --</option>
+                                @foreach ($jurusans as $j)
+                                    <option value="{{ $j->id }}" {{ old('jurusan_id') == $j->id ? 'selected' : '' }}>{{ $j->nama }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

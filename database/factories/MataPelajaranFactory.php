@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Jurusan;
 use App\Models\Kurikulum;
 use App\Models\MataPelajaran;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,7 +19,7 @@ class MataPelajaranFactory extends Factory
             'nama' => fake()->randomElement(['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'Fisika', 'Kimia', 'Biologi', 'Sejarah', 'Geografi', 'Ekonomi', 'Sosiologi']),
             'kelompok' => fake()->randomElement(['A', 'B', 'C']),
             'tingkat' => fake()->randomElement(['10', '11', '12']),
-            'jurusan' => fake()->randomElement(['IPA', 'IPS', 'Bahasa', null]),
+            'jurusan_id' => Jurusan::factory(),
             'jam_per_minggu' => fake()->numberBetween(2, 6),
             'kkm' => fake()->numberBetween(65, 78),
             'capaian_pembelajaran' => fake()->paragraph(),

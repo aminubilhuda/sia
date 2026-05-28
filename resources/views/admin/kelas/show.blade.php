@@ -16,7 +16,7 @@
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider">Jurusan</p>
-                    <p class="text-sm font-medium text-gray-900 mt-1">{{ $kelas->jurusan ?? '-' }}</p>
+                    <p class="text-sm font-medium text-gray-900 mt-1">{{ $kelas->jurusan?->nama ?? '-' }}</p>
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider">Ruangan</p>

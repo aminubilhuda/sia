@@ -2,12 +2,13 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Http\Traits\TrimsInput;
+use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateKelasRequest extends FormRequest
 {
     use TrimsInput;
+
     public function authorize(): bool
     {
         return true;
@@ -20,7 +21,7 @@ class UpdateKelasRequest extends FormRequest
             'kurikulum_id' => 'required|exists:kurikulum,id',
             'nama_kelas' => 'required|string|max:50',
             'tingkat' => 'required|string|max:10',
-            'jurusan' => 'nullable|string|max:50',
+            'jurusan_id' => 'nullable|exists:jurusans,id',
             'wali_kelas_id' => 'nullable|exists:pegawai,id',
             'kapasitas' => 'nullable|integer|min:1|max:100',
             'ruangan' => 'nullable|string|max:50',

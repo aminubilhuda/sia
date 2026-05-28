@@ -8,6 +8,7 @@ use App\Models\DetailGaji;
 use App\Models\Ekstrakurikuler;
 use App\Models\GajiPegawai;
 use App\Models\JadwalPelajaran;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\KomponenGaji;
 use App\Models\Kurikulum;
@@ -114,6 +115,7 @@ class DummyDataSeeder extends Seeder
         ]);
 
         echo "🏫 Seeding Kelas...\n";
+        $this->call(JurusanSeeder::class);
         $kelasList = [];
         $tingkatMap = [
             10 => ['IPA 1', 'IPA 2', 'IPS 1', 'IPS 2'],
@@ -122,12 +124,14 @@ class DummyDataSeeder extends Seeder
         ];
         foreach ($tingkatMap as $tingkat => $jurusanList) {
             foreach ($jurusanList as $jurusan) {
+                $jurusanNama = explode(' ', $jurusan)[0];
+                $jurusanRecord = Jurusan::where('nama', $jurusanNama)->first();
                 $kelasList[] = Kelas::create([
                     'tahun_pelajaran_id' => $tp2024->id,
                     'kurikulum_id' => $kurmer->id,
                     'nama_kelas' => "{$tingkat} {$jurusan}",
                     'tingkat' => $tingkat,
-                    'jurusan' => $jurusan,
+                    'jurusan_id' => $jurusanRecord?->id,
                     'kapasitas' => 36,
                     'ruangan' => "R{$tingkat}{$jurusan[0]}",
                 ]);

@@ -13,7 +13,7 @@ class Kelas extends Model
 
     protected $table = 'kelas';
 
-    protected $fillable = ['tahun_pelajaran_id', 'kurikulum_id', 'nama_kelas', 'tingkat', 'jurusan', 'wali_kelas_id', 'kapasitas', 'ruangan', 'dapodik_id'];
+    protected $fillable = ['tahun_pelajaran_id', 'kurikulum_id', 'nama_kelas', 'tingkat', 'jurusan_id', 'wali_kelas_id', 'kapasitas', 'ruangan', 'dapodik_id'];
 
     public function tahunPelajaran(): BelongsTo
     {
@@ -23,6 +23,11 @@ class Kelas extends Model
     public function kurikulum(): BelongsTo
     {
         return $this->belongsTo(Kurikulum::class);
+    }
+
+    public function jurusan(): BelongsTo
+    {
+        return $this->belongsTo(Jurusan::class);
     }
 
     public function waliKelas(): BelongsTo

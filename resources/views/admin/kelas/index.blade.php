@@ -24,7 +24,7 @@
             { title: 'No', field: 'id', width: 60, hozAlign: 'center', formatter: 'rownum' },
             { title: 'Nama Kelas', field: 'nama_kelas', width: 150 },
             { title: 'Tingkat', field: 'tingkat', width: 90 },
-            { title: 'Jurusan', field: 'jurusan', width: 120 },
+            { title: 'Jurusan', field: 'jurusan', width: 120, sorter: 'string' },
             { title: 'Wali Kelas', field: 'wali_kelas_nama', width: 160 },
             { title: 'Kurikulum', field: 'kurikulum_nama', width: 140 },
             { title: 'Tahun Pelajaran', field: 'tahun_pelajaran_nama', width: 150 },
